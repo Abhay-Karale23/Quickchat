@@ -14,6 +14,7 @@ class AuthRepository extends BaseRepository {
     required String phoneNumber,
     required String password,
   }) async {
+    UserCredential? userCredential;
     // Implement sign-up logic here
     try {
       final formattedPhoneNumber = phoneNumber.replaceAll(
@@ -33,7 +34,7 @@ class AuthRepository extends BaseRepository {
         throw "An account with this username already exists";
       }
 
-      final userCredential = await auth.createUserWithEmailAndPassword(
+      userCredential = await auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -57,6 +58,10 @@ class AuthRepository extends BaseRepository {
       }
       rethrow;
     } catch (e) {
+      // If sign up was successful but saving data failed, delete the user to allow re-signup
+      if (userCredential?.user != null) {
+        await userCredential!.user!.delete();
+      }
       log(e.toString());
       rethrow;
     }
@@ -157,14 +162,3 @@ class AuthRepository extends BaseRepository {
     }
   }
 }
-
-
-
-
-
-
-
-
-
-
-
